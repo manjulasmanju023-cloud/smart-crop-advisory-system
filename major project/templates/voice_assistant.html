@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Assistant (ಧ್ವನಿ ಸಹಾಯಕ) - Smart Crop Advisory</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            background: #f0fdf4;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            color: #0f172a;
+        }
+        .page-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 20px 60px 20px;
+        }
+        .nav-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .btn-back-dash {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            color: #064e3b;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #d1fae5;
+            transition: all 0.2s;
+        }
+        .btn-back-dash:hover {
+            background: #ecfdf5;
+            transform: translateX(-3px);
+        }
+        .voice-banner {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
+            border-radius: 24px;
+            padding: 35px 40px;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px -5px rgba(6, 78, 59, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .voice-banner::after {
+            content: "🎤";
+            font-size: 130px;
+            position: absolute;
+            right: 40px;
+            bottom: -20px;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        .voice-banner h1 {
+            font-size: 32px;
+            margin: 0 0 10px 0;
+            font-weight: 800;
+        }
+        .voice-banner p {
+            margin: 0;
+            font-size: 15px;
+            opacity: 0.9;
+            max-width: 650px;
+            line-height: 1.6;
+        }
+        .voice-card-main {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            border: 1px solid #d1fae5;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .lang-picker-box {
+            display: inline-flex;
+            background: #f1f5f9;
+            padding: 6px;
+            border-radius: 14px;
+            margin-bottom: 30px;
+            border: 1px solid #e2e8f0;
+        }
+        .lang-btn {
+            border: none;
+            background: transparent;
+            padding: 8px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            color: #475569;
+            transition: all 0.2s;
+        }
+        .lang-btn.active {
+            background: #059669;
+            color: white;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
+        }
+        .mic-container {
+            margin: 20px auto 30px auto;
+            position: relative;
+            width: 110px;
+            height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mic-btn-circle {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            border: none;
+            color: white;
+            font-size: 38px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(5, 150, 105, 0.35);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+        .mic-btn-circle:hover {
+            transform: scale(1.06);
+            background: linear-gradient(135deg, #047857 0%, #064e3b 100%);
+        }
+        .mic-pulse-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid #10b981;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .mic-container.listening .mic-pulse-ring {
+            animation: pulse-ring 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        .mic-container.listening .mic-btn-circle {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4);
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.85); opacity: 0.8; }
+            50% { opacity: 0.4; }
+            100% { transform: scale(1.35); opacity: 0; }
+        }
+        .status-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: #059669;
+            margin-bottom: 20px;
+            min-height: 22px;
+        }
+        .transcript-input-box {
+            display: flex;
+            gap: 12px;
+            max-width: 680px;
+            margin: 0 auto 25px auto;
+        }
+        .transcript-input-box input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 14px;
+            font-size: 15px;
+            outline: none;
+            background: #f9fafb;
+            transition: all 0.2s;
+        }
+        .transcript-input-box input:focus {
+            border-color: #059669;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+        .btn-ask-text {
+            background: #064e3b;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-ask-text:hover {
+            background: #047857;
+        }
+        .quick-chips-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+        .chips-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+        .chip {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            padding: 8px 14px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .chip:hover {
+            background: #d1fae5;
+            transform: translateY(-2px);
+        }
+        .response-container {
+            display: none;
+            margin-top: 35px;
+            text-align: left;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .speech-bubble {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+            border: 1px solid #6ee7b7;
+            border-radius: 18px;
+            padding: 22px 26px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+        .speech-bubble-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .speech-bubble-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #047857;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-repeat-speech {
+            background: #ffffff;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            border-radius: 8px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .speech-text {
+            font-size: 16px;
+            color: #0f172a;
+            line-height: 1.6;
+            margin: 0;
+            font-weight: 600;
+        }
+        .market-voice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid #d1fae5;
+        }
+        .market-voice-table th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 12px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            text-transform: uppercase;
+        }
+        .market-voice-table td {
+            padding: 12px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .tag-highest {
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-container">
+
+    <!-- Top Bar -->
+    <div class="nav-topbar">
+        <a href="/dashboard" class="btn-back-dash">
+            ← Back to Dashboard
+        </a>
+        <div style="font-size: 14px; color: #047857; font-weight: 700;">
+            🌾 Smart Agricultural Voice System
+        </div>
+    </div>
+
+    <!-- Header Banner -->
+    <div class="voice-banner">
+        <h1>Voice Assistant (ಧ್ವನಿ ಸಹಾಯಕ) 🎤</h1>
+        <p>Speak naturally in Kannada or English to query official AGMARKNET mandi rates, obtain crop cultivation suggestions, or diagnose foliar diseases. The assistant speaks back with clear audio answers.</p>
+    </div>
+
+    <!-- Main Voice Card -->
+    <div class="voice-card-main">
+
+        <!-- Language Selector (All 5 Major Languages) -->
+        <div class="lang-picker-box">
+            <button class="lang-btn" id="btn-lang-kn" onclick="setLanguage('kn-IN')">
+                ಕನ್ನಡ (Kannada)
+            </button>
+            <button class="lang-btn" id="btn-lang-hi" onclick="setLanguage('hi-IN')">
+                हिंदी (Hindi)
+            </button>
+            <button class="lang-btn" id="btn-lang-te" onclick="setLanguage('te-IN')">
+                తెలుగు (Telugu)
+            </button>
+            <button class="lang-btn" id="btn-lang-ta" onclick="setLanguage('ta-IN')">
+                தமிழ் (Tamil)
+            </button>
+            <button class="lang-btn active" id="btn-lang-en" onclick="setLanguage('en-IN')">
+                English
+            </button>
+        </div>
+
+        <!-- Animated Microphone Button -->
+        <div class="mic-container" id="mic-container">
+            <div class="mic-pulse-ring"></div>
+            <button class="mic-btn-circle" id="mic-button" onclick="toggleVoiceRecognition()" title="Click to Speak">
+                🎤
+            </button>
+        </div>
+
+        <div class="status-text" id="status-text">
+            Click the microphone and ask your farming question...
+        </div>
+
+        <!-- Text Input & Submit (Dual Modality) -->
+        <div class="transcript-input-box">
+            <input type="text"
+                   id="question-input"
+                   placeholder="Your voice input will appear here, or type manually..."
+                   autocomplete="off">
+            <button class="btn-ask-text" onclick="processQuestion()">
+                Ask Assistant →
+            </button>
+        </div>
+
+        <!-- Quick Voice Suggestions -->
+        <div class="quick-chips-title" id="chips-title">
+            Try Asking These Questions
+        </div>
+
+        <div class="chips-container" id="chips-container">
+            <!-- Populated dynamically based on language -->
+        </div>
+
+        <!-- Dynamic Response Pane -->
+        <div class="response-container" id="response-container">
+            
+            <div class="speech-bubble">
+                <div class="speech-bubble-header">
+                    <span class="speech-bubble-title">
+                        <span>📢</span> Spoken Response
+                    </span>
+                    <button class="btn-repeat-speech" onclick="replayLastSpeech()">
+                        🔊 Repeat Audio
+                    </button>
+                </div>
+                <p class="speech-text" id="spoken-text-display"></p>
+            </div>
+
+            <!-- Dynamic Market Price Comparison Card (When Intent is Market Price) -->
+            <div id="market-card-display" style="display: none;">
+                <h3 style="margin: 0 0 10px 0; color: #064e3b; font-size: 16px; display: flex; align-items: center; justify-content: space-between;">
+                    <span>📊 District-Wise Mandi Rates (₹ / Quintal)</span>
+                    <a id="view-full-mkt-btn" href="/market_prices" style="font-size: 13px; color: #059669; font-weight: 700; text-decoration: none;">View Full Market Table →</a>
+                </h3>
+                <div style="overflow-x: auto;">
+                    <table class="market-voice-table" id="voice-mkt-table">
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>District</th>
+                                <th>Market (Mandi)</th>
+                                <th>Min Price</th>
+                                <th>Max Price</th>
+                                <th>Modal Price (₹/qtl)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="voice-mkt-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Action Link for other intents -->
+            <div id="action-link-box" style="margin-top: 15px; display: none;">
+                <a id="action-link" href="#" style="background: #059669; color: white; padding: 10px 18px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 14px; display: inline-block;"></a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+let currentLanguage = localStorage.getItem('smart_crop_voice_lang') || 'en-IN';
+let recognition = null;
+let isListening = false;
+let lastAnswerText = '';
+
+const EXAMPLE_PROMPTS = {
+    'en-IN': [
+        "My tomato leaves are turning yellow. What should I do?",
+        "My crop roots are getting damaged. What is the reason?",
+        "Which crop is best to cultivate this season?",
+        "What is the weather today?",
+        "How often should I water tomato plants?",
+        "What is the current tomato price?"
+    ],
+    'kn-IN': [
+        "ಟೊಮೆಟೊ ಎಲೆಗಳು ಹಳದಿಯಾಗುತ್ತಿವೆ, ನಾನೇನು ಮಾಡಬೇಕು?",
+        "ಬೆಳೆಯ ಬೇರುಗಳು ಹಾನಿಯಾಗುತ್ತಿವೆ, ಕಾರಣವೇನು?",
+        "ಈ ಹಂಗಾಮಿಗೆ ಯಾವ ಬೆಳೆ ಬೆಳೆಯಲು ಸೂಕ್ತ?",
+        "ಇಂದು ಹವಾಮಾನ ಹೇಗಿದೆ ಮತ್ತು ಮಳೆ ಬರುತ್ತದೆಯೇ?",
+        "ಟೊಮೆಟೊ ಗಿಡಗಳಿಗೆ ಎಷ್ಟು ದಿನಕ್ಕೊಮ್ಮೆ ನೀರು ಹಾಕಬೇಕು?",
+        "ಪ್ರಸ್ತುತ ಟೊಮೆಟೊ ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಎಷ್ಟು?"
+    ],
+    'hi-IN': [
+        "टमाटर के पत्ते पीले पड़ रहे हैं, क्या करें?",
+        "फसल की जड़ें खराब हो रही हैं, क्या कारण है?",
+        "इस मौसम में कौन सी फसल लगाना सबसे अच्छा है?",
+        "आज का मौसम कैसा रहेगा, क्या बारिश होगी?",
+        "टमाटर के पौधों को कब और कितना पानी दें?",
+        "टमाटर का आज का ताजा मंडी भाव क्या है?"
+    ],
+    'te-IN': [
+        "టమోటా ఆకులు పసుపు రంగులోకి మారుతున్నాయి, ఏమి చేయాలి?",
+        "పంట వేర్లు దెబ్బతింటున్నాయి, కారణం ఏమిటి?",
+        "ఈ కాలంలో ఏ పంట సాగు చేయడం మంచిది?",
+        "ఈరోజు వాతావరణం ఎలా ఉంది, వర్షం పడుతుందా?",
+        "టమోటా మొక్కలకు ఎన్ని రోజులకు ఒకసారి నీరు పెట్టాలి?",
+        "ప్రస్తుతం టమోటా మార్కెట్ ధర ఎంత?"
+    ],
+    'ta-IN': [
+        "தக்காளி இலைகள் மஞ்சள் நிறமாகின்றன, என்ன செய்வது?",
+        "பயிரின் வேர்கள் சேதமடைகின்றன, என்ன காரணம்?",
+        "இந்த பருவத்தில் என்ன பயிர் செய்வது சிறந்தது?",
+        "இன்றைய வானிலை எப்படி உள்ளது, மழை வருமா?",
+        "தக்காளி செடிக்கு எத்தனை நாளுக்கு ஒருமுறை தண்ணீர் பாய்ச்ச வேண்டும்?",
+        "தற்போது தக்காளி சந்தை விலை என்ன?"
+    ]
+};
+
+function setLanguage(lang) {
+    currentLanguage = lang;
+    localStorage.setItem('smart_crop_voice_lang', lang);
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+    const btn = document.getElementById('btn-lang-' + lang.split('-')[0]);
+    if (btn) btn.classList.add('active');
+
+    renderChips();
+    const statusMsgs = {
+        'kn-IN': 'ಮೈಕ್ರೊಫೋನ್ ಕ್ಲಿಕ್ ಮಾಡಿ ಮತ್ತು ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಮಾತನಾಡಿ...',
+        'hi-IN': 'माइक पर क्लिक करें और अपना सवाल पूछें...',
+        'te-IN': 'మైక్రోఫోన్ నొక్కి మీ ప్రశ్నను మాట్లాడండి...',
+        'ta-IN': 'மைக்கை அழுத்தி உங்கள் கேள்வியைப் பேசுங்கள்...',
+        'en-IN': 'Click the microphone and ask your farming question...'
+    };
+    document.getElementById('status-text').textContent = statusMsgs[lang] || statusMsgs['en-IN'];
+}
+
+function renderChips() {
+    const container = document.getElementById('chips-container');
+    container.innerHTML = '';
+    const prompts = EXAMPLE_PROMPTS[currentLanguage] || EXAMPLE_PROMPTS['en-IN'];
+    prompts.forEach(p => {
+        const btn = document.createElement('div');
+        btn.className = 'chip';
+        btn.textContent = p;
+        btn.onclick = () => {
+            document.getElementById('question-input').value = p;
+            processQuestion();
+        };
+        container.appendChild(btn);
+    });
+}
+
+function initSpeechRecognition() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        document.getElementById('status-text').textContent = '⚠️ Speech recognition is not supported in this browser. Please type your query.';
+        return null;
+    }
+    const rec = new SpeechRecognition();
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.lang = currentLanguage;
+
+    rec.onstart = () => {
+        isListening = true;
+        document.getElementById('mic-container').classList.add('listening');
+        document.getElementById('status-text').textContent = (currentLanguage === 'kn-IN')
+            ? '🎙️ ಕೇಳಿಸಿಕೊಳ್ಳಲಾಗುತ್ತಿದೆ... ಮಾತನಾಡಿ...'
+            : '🎙️ Listening... Please speak your question...';
+    };
+
+    rec.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+        }
+        document.getElementById('question-input').value = transcript;
+    };
+
+    rec.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        stopListening();
+        document.getElementById('status-text').textContent = '⚠️ Voice capture stopped. Click microphone to try again.';
+    };
+
+    rec.onend = () => {
+        stopListening();
+        const q = document.getElementById('question-input').value.trim();
+        if (q) {
+            processQuestion();
+        }
+    };
+
+    return rec;
+}
+
+function toggleVoiceRecognition() {
+    if (isListening) {
+        if (recognition) recognition.stop();
+        stopListening();
+    } else {
+        recognition = initSpeechRecognition();
+        if (recognition) {
+            recognition.lang = currentLanguage;
+            recognition.start();
+        }
+    }
+}
+
+function stopListening() {
+    isListening = false;
+    document.getElementById('mic-container').classList.remove('listening');
+}
+
+function processQuestion() {
+    const q = document.getElementById('question-input').value.trim();
+    if (!q) return;
+
+    document.getElementById('status-text').textContent = (currentLanguage === 'kn-IN')
+        ? '⏳ ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗುತ್ತಿದೆ...'
+        : '⏳ Querying agricultural database...';
+
+    fetch('/api/voice_assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: q, language: currentLanguage })
+    })
+    .then(r => r.json())
+    .then(data => {
+        document.getElementById('status-text').textContent = '✅ Answer ready!';
+        displayAssistantResponse(data);
+    })
+    .catch(err => {
+        console.error(err);
+        document.getElementById('status-text').textContent = '❌ Failed to process query. Please retry.';
+    });
+}
+
+function displayAssistantResponse(data) {
+    const container = document.getElementById('response-container');
+    container.style.display = 'block';
+
+    lastAnswerText = data.answer || 'No answer available.';
+    document.getElementById('spoken-text-display').textContent = lastAnswerText;
+
+    // Speak Answer aloud via Web Speech Synthesis
+    speakText(lastAnswerText, currentLanguage);
+
+    // If Market Data is present, dynamically populate table
+    const mktCard = document.getElementById('market-card-display');
+    const tbody = document.getElementById('voice-mkt-tbody');
+    tbody.innerHTML = '';
+
+    if (data.market_data && data.market_data.records && data.market_data.records.length > 0) {
+        mktCard.style.display = 'block';
+        document.getElementById('view-full-mkt-btn').href = `/market_prices?commodity=${encodeURIComponent(data.crop || '')}`;
+
+        data.market_data.records.slice(0, 6).forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><b>${item.commodity}</b></td>
+                <td><b>${item.district}</b></td>
+                <td>${item.market} ${item.is_best_price ? '<span class="tag-highest">⭐ Best Rate</span>' : ''}</td>
+                <td>₹ ${parseInt(item.min_price)}</td>
+                <td>₹ ${parseInt(item.max_price)}</td>
+                <td style="font-weight: 800; color: #047857;">₹ ${parseInt(item.modal_price)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    } else {
+        mktCard.style.display = 'none';
+    }
+
+    // Action button if present
+    const actionBox = document.getElementById('action-link-box');
+    const actionLink = document.getElementById('action-link');
+    if (data.action_url && data.action_text) {
+        actionBox.style.display = 'block';
+        actionLink.href = data.action_url;
+        actionLink.textContent = data.action_text + ' →';
+    } else {
+        actionBox.style.display = 'none';
+    }
+
+    container.scrollIntoView({ behavior: 'smooth' });
+}
+
+function speakText(text, lang) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = lang || currentLanguage;
+    utterance.rate = 0.95;
+    utterance.pitch = 1.0;
+
+    const voices = window.speechSynthesis.getVoices();
+    const langPrefix = (lang || currentLanguage).split('-')[0].toLowerCase();
+    const matched = voices.find(v => v.lang.toLowerCase().replace('_', '-').startsWith(langPrefix));
+    if (matched) {
+        utterance.voice = matched;
+    }
+
+    window.speechSynthesis.speak(utterance);
+}
+
+function replayLastSpeech() {
+    if (lastAnswerText) {
+        speakText(lastAnswerText, currentLanguage);
+    }
+}
+
+// Initial chip render with stored or fallback language
+setLanguage(currentLanguage);
+</script>
+
+</body>
+</html>

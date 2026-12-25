@@ -1,0 +1,222 @@
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:#f5f7fb;
+}
+
+.weather-container{
+    width:85%;
+    margin:40px auto;
+}
+
+.page-title{
+    font-size:42px;
+    font-weight:700;
+    color:#1e293b;
+    margin-bottom:25px;
+}
+
+/* Hero Card */
+
+.weather-banner{
+    background:linear-gradient(135deg,#0f172a,#1e3a8a);
+    color:white;
+    border-radius:25px;
+    padding:40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.15);
+}
+
+.weather-banner h1{
+    font-size:60px;
+    margin:0;
+}
+
+.weather-banner p{
+    margin-top:10px;
+    font-size:18px;
+    opacity:0.9;
+}
+
+.weather-icon{
+    font-size:90px;
+}
+
+/* Cards */
+
+.weather-cards{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:25px;
+    margin-bottom:30px;
+}
+
+.weather-card{
+    background:white;
+    border-radius:20px;
+    padding:35px;
+    text-align:center;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    transition:0.3s;
+}
+
+.weather-card:hover{
+    transform:translateY(-5px);
+}
+
+.weather-card .icon{
+    font-size:45px;
+    margin-bottom:15px;
+}
+
+.weather-card h3{
+    color:#64748b;
+    margin-bottom:10px;
+}
+
+.weather-card h2{
+    color:#0f172a;
+    font-size:40px;
+}
+
+/* Recommendation */
+
+.recommendation{
+    background:white;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    margin-bottom:30px;
+}
+
+.recommendation h2{
+    color:#1e3a8a;
+    margin-bottom:15px;
+}
+
+/* Button */
+
+.back-btn{
+    display:inline-block;
+    text-decoration:none;
+    background:#1e3a8a;
+    color:white;
+    padding:14px 25px;
+    border-radius:12px;
+    font-weight:600;
+}
+
+/* Mobile */
+
+@media(max-width:900px){
+
+    .weather-cards{
+        grid-template-columns:1fr;
+    }
+
+    .weather-banner{
+        flex-direction:column;
+        text-align:center;
+        gap:20px;
+    }
+
+    .weather-banner h1{
+        font-size:45px;
+    }
+}
+.location-btn{
+
+background:#1e3a8a;
+color:white;
+border:none;
+padding:12px 20px;
+border-radius:12px;
+cursor:pointer;
+margin-bottom:20px;
+
+}
+/* 5 DAY FORECAST */
+
+.forecast-section{
+    margin-top:40px;
+}
+
+.forecast-section h2{
+    color:#1e293b;
+    margin-bottom:25px;
+}
+
+.forecast-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.forecast-card{
+    background:white;
+    border-radius:20px;
+    padding:25px;
+    text-align:center;
+    box-shadow:0 10px 25px rgba(0,0,0,0.08);
+    transition:0.3s;
+}
+
+.forecast-card:hover{
+    transform:translateY(-5px);
+}
+
+.forecast-date{
+    font-size:16px;
+    font-weight:600;
+    color:#64748b;
+}
+
+.forecast-icon{
+    font-size:50px;
+    margin:15px 0;
+}
+
+.forecast-temp{
+    font-size:34px;
+    font-weight:bold;
+    color:#0f172a;
+}
+
+.forecast-min{
+    color:#64748b;
+    margin-top:10px;
+}
+
+.forecast-rain{
+    margin-top:15px;
+    padding:10px;
+    background:#eff6ff;
+    border-radius:10px;
+    color:#2563eb;
+    font-weight:600;
+}
+.recommendation{
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.08);
+    margin-top:40px;
+}
+
+.recommendation h2{
+    color:#1e3a8a;
+    margin-bottom:15px;
+}
+
+.recommendation p{
+    font-size:18px;
+    color:#334155;
+}
+.recommendation h3{
+    color:#16a34a;
+    font-size:28px;
+    margin-bottom:10px;
+}

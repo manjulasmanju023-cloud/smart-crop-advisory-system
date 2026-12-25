@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Agricultural Weather Forecast - Smart Crop Advisory</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            background: #f0fdf4;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            color: #0f172a;
+        }
+        .page-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 30px 20px 60px 20px;
+        }
+        .nav-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .btn-back-dash {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            color: #064e3b;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #d1fae5;
+            transition: all 0.2s;
+        }
+        .btn-back-dash:hover {
+            background: #ecfdf5;
+            transform: translateX(-3px);
+        }
+        .weather-banner-pro {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 50%, #075985 100%);
+            border-radius: 24px;
+            padding: 35px 40px;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px -5px rgba(2, 132, 199, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .weather-banner-pro::after {
+            content: "🌦";
+            font-size: 130px;
+            position: absolute;
+            right: 40px;
+            bottom: -20px;
+            opacity: 0.18;
+            pointer-events: none;
+        }
+        .weather-banner-text h1 {
+            font-size: 32px;
+            margin: 0 0 10px 0;
+            font-weight: 800;
+        }
+        .weather-banner-text p {
+            margin: 0 0 20px 0;
+            font-size: 15px;
+            opacity: 0.95;
+            max-width: 650px;
+            line-height: 1.6;
+        }
+        .btn-detect-gps {
+            background: #ffffff;
+            color: #0369a1;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-detect-gps:hover {
+            transform: translateY(-2px);
+            background: #f0f9ff;
+        }
+        .current-metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .current-metric-card {
+            background: white;
+            border-radius: 20px;
+            padding: 26px;
+            border: 1px solid #d1fae5;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .metric-icon-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        .metric-val {
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0;
+        }
+        .metric-lbl {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin: 2px 0 0 0;
+        }
+        .advisory-box-pro {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border: 1.5px solid #86efac;
+            border-radius: 20px;
+            padding: 26px 30px;
+            margin-bottom: 35px;
+        }
+        .advisory-box-pro h3 {
+            margin: 0 0 8px 0;
+            color: #064e3b;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .advisory-box-pro p {
+            margin: 0;
+            font-size: 15px;
+            color: #14532d;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+        .forecast-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #064e3b;
+            margin: 0 0 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .forecast-grid-pro {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+        }
+        .forecast-day-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 22px 16px;
+            text-align: center;
+            border: 1px solid #d1fae5;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            transition: all 0.2s;
+        }
+        .forecast-day-card:hover {
+            transform: translateY(-4px);
+            border-color: #34d399;
+        }
+        .f-date {
+            font-size: 14px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 10px;
+        }
+        .f-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        .f-temp-max {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0;
+        }
+        .f-temp-min {
+            font-size: 13px;
+            color: #64748b;
+            margin: 4px 0 12px 0;
+            font-weight: 600;
+        }
+        .f-rain-pill {
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 9999px;
+            display: inline-block;
+        }
+        @media(max-width: 900px) {
+            .current-metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            .forecast-grid-pro {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media(max-width: 550px) {
+            .forecast-grid-pro {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-container">
+
+    <!-- Top Navigation -->
+    <div class="nav-topbar">
+        <a href="/dashboard" class="btn-back-dash">
+            ← Back to Dashboard
+        </a>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <button type="button" onclick="window.SmartCropVoice.togglePanel()" class="btn-back-dash" style="background: #eff6ff; color: #0284c7; border: 1.5px solid #93c5fd; cursor: pointer;">
+                🎙️ Voice Assistant (ಧ್ವನಿ)
+            </button>
+            <div style="font-size: 14px; color: #0369a1; font-weight: 700;">
+                🌦 Open-Meteo Live Agrometeorology
+            </div>
+        </div>
+    </div>
+
+    <!-- Banner -->
+    <div class="weather-banner-pro">
+        <div class="weather-banner-text">
+            <h1>Live Agricultural Weather Forecast 🌦</h1>
+            <p>Real-time agrometeorological insights directly integrated with official Open-Meteo weather APIs. Monitor temperature, humidity, rainfall probability, and crop transplantation feasibility for your farm coordinates.</p>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <button class="btn-detect-gps" onclick="detectGPSLocation()">
+                    📍 Auto-Detect My Farm GPS Coordinates
+                </button>
+                <button class="btn-detect-gps" onclick="readWeatherAloud()" style="background: #ecfdf5; color: #047857;">
+                    🔊 Read Weather Aloud (ಹವಾಮಾನ ಓದಿ)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Meteorological Metrics -->
+    <div class="current-metrics-grid">
+        <div class="current-metric-card">
+            <div class="metric-icon-box" style="background: #fef3c7; color: #d97706;">
+                🌡️
+            </div>
+            <div>
+                <h2 class="metric-val">{{ temperature }}°C</h2>
+                <p class="metric-lbl">Current Temperature</p>
+            </div>
+        </div>
+
+        <div class="current-metric-card">
+            <div class="metric-icon-box" style="background: #eff6ff; color: #2563eb;">
+                💧
+            </div>
+            <div>
+                <h2 class="metric-val">{{ humidity }}%</h2>
+                <p class="metric-lbl">Relative Humidity</p>
+            </div>
+        </div>
+
+        <div class="current-metric-card">
+            <div class="metric-icon-box" style="background: #ecfdf5; color: #059669;">
+                🌧️
+            </div>
+            <div>
+                <h2 class="metric-val">{{ rainfall }} mm</h2>
+                <p class="metric-lbl">Precipitation Rate</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Smart Agricultural Weather Advisory -->
+    <div class="advisory-box-pro">
+        <h3><span>🌱</span> Agrometeorological Field Advisory</h3>
+        <p>{{ suggestion }}</p>
+    </div>
+
+    <!-- 5-Day Precision Weather Forecast -->
+    <h2 class="forecast-title">
+        <span>📅</span> 5-Day Precipitation & Temperature Forecast
+    </h2>
+
+    <div class="forecast-grid-pro">
+        {% for day in forecast %}
+        <div class="forecast-day-card">
+            <div class="f-date">{{ day.date }}</div>
+            <div class="f-icon">
+                {% if day.rain > 65 %}
+                    🌧️
+                {% elif day.rain > 35 %}
+                    ⛅
+                {% else %}
+                    ☀️
+                {% endif %}
+            </div>
+            <div class="f-temp-max">{{ day.max }}°C</div>
+            <div class="f-temp-min">Min: {{ day.min }}°C</div>
+            <div class="f-rain-pill">Rain: {{ day.rain }}%</div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<script>
+window.CURRENT_MODULE = 'weather';
+
+function detectGPSLocation() {
+    if (!navigator.geolocation) {
+        alert("Geolocation is not supported by your browser.");
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(function(pos) {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        window.location.href = `/weather?lat=${lat}&lon=${lon}`;
+    }, function() {
+        alert("Location access was denied. Showing regional Karnataka weather forecast.");
+    });
+}
+
+function readWeatherAloud() {
+    const temp = "{{ temperature }}";
+    const hum = "{{ humidity }}";
+    const rain = "{{ rainfall }}";
+    const sugg = "{{ suggestion }}";
+    const lang = window.SmartCropVoice ? window.SmartCropVoice.getCurrentLanguage() : 'kn-IN';
+    let speech = '';
+    if (lang === 'kn-IN') {
+        speech = `ಇಂದಿನ ಹವಾಮಾನ: ಉಷ್ಣಾಂಶ ${temp} ಡಿಗ್ರಿ ಸೆಲ್ಸಿಯಸ್, ತೇವಾಂಶ ${hum} ಪ್ರತಿಶತ, ಮತ್ತು ಮಳೆ ${rain} ಮಿಲಿಮೀಟರ್. ${sugg}`;
+    } else if (lang === 'hi-IN') {
+        speech = `आज का मौसम: तापमान ${temp} डिग्री सेल्सियस, आर्द्रता ${hum} प्रतिशत, और वर्षा ${rain} मिलीमीटर। ${sugg}`;
+    } else if (lang === 'te-IN') {
+        speech = `ఈ రోజు వాతావరణం: ఉష్ణోగ్రత ${temp} డిగ్రీల సెల్సియస్, తేమ ${hum} శాతం, మరియు వర్షం ${rain} మిల్లీమీటర్లు. ${sugg}`;
+    } else if (lang === 'ta-IN') {
+        speech = `இன்றைய வானிலை: வெப்பநிலை ${temp} டிகிரி செல்சியஸ், ஈரப்பதம் ${hum} சதவீதம், மற்றும் மழை ${rain} மில்லிமீட்டர். ${sugg}`;
+    } else {
+        speech = `Today's weather: Temperature ${temp}°C, humidity ${hum}%, and precipitation ${rain} mm. ${sugg}`;
+    }
+    if (window.SmartCropVoice) window.SmartCropVoice.speakText(speech, lang);
+}
+</script>
+
+<script src="{{ url_for('static', filename='voice_assistant.js') }}"></script>
+</body>
+</html>

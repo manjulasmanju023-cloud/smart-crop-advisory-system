@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Crop Disease Detection - Smart Crop Advisory</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            background: #f0fdf4;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            color: #0f172a;
+        }
+        .page-container {
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 30px 20px 60px 20px;
+        }
+        .nav-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .btn-back-dash {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            color: #064e3b;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #d1fae5;
+            transition: all 0.2s;
+        }
+        .btn-back-dash:hover {
+            background: #ecfdf5;
+            transform: translateX(-3px);
+        }
+        .disease-banner {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
+            border-radius: 24px;
+            padding: 35px 40px;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px -5px rgba(6, 78, 59, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .disease-banner::after {
+            content: "🦠";
+            font-size: 130px;
+            position: absolute;
+            right: 40px;
+            bottom: -20px;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        .disease-banner h1 {
+            font-size: 32px;
+            margin: 0 0 10px 0;
+            font-weight: 800;
+        }
+        .disease-banner p {
+            margin: 0;
+            font-size: 15px;
+            opacity: 0.9;
+            max-width: 680px;
+            line-height: 1.6;
+        }
+        .upload-card-pro {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            border: 1px solid #d1fae5;
+            margin-bottom: 35px;
+        }
+        .dropzone-box {
+            border: 2.5px dashed #10b981;
+            background: #f0fdf4;
+            border-radius: 20px;
+            padding: 45px 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .dropzone-box:hover {
+            background: #ecfdf5;
+            border-color: #059669;
+        }
+        .dropzone-icon {
+            font-size: 52px;
+            margin-bottom: 15px;
+        }
+        .dropzone-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #064e3b;
+            margin-bottom: 8px;
+        }
+        .dropzone-sub {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 18px;
+        }
+        .btn-choose-file {
+            background: #059669;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+        }
+        .preview-box {
+            display: none;
+            margin-top: 25px;
+            text-align: center;
+        }
+        .preview-box img {
+            max-height: 280px;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            border: 2px solid #86efac;
+        }
+        .btn-analyze-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 25px;
+            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.35);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-analyze-submit:hover {
+            background: linear-gradient(135deg, #047857 0%, #064e3b 100%);
+            transform: translateY(-2px);
+        }
+        .guidance-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .guidance-card {
+            background: white;
+            border-radius: 18px;
+            padding: 22px;
+            border: 1px solid #d1fae5;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+        .guidance-card h4 {
+            margin: 0 0 8px 0;
+            font-size: 15px;
+            color: #064e3b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .guidance-card p {
+            margin: 0;
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+        @media(max-width: 800px) {
+            .guidance-grid-3 {
+                grid-template-columns: 1fr;
+            }
+            .upload-card-pro {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-container">
+
+    <!-- Top Bar -->
+    <div class="nav-topbar">
+        <a href="/dashboard" class="btn-back-dash">
+            ← Back to Dashboard
+        </a>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <button type="button" onclick="window.SmartCropVoice.togglePanel()" class="btn-back-dash" style="background: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0; cursor: pointer;">
+                🎙️ Voice Assistant (ಧ್ವನಿ)
+            </button>
+            <div style="font-size: 14px; color: #047857; font-weight: 700;">
+                🌾 AI Machine Learning Plant Pathology
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Banner -->
+    <div class="disease-banner">
+        <h1>Crop Leaf Disease Detection 🦠</h1>
+        <p>Diagnose foliar crop diseases from leaf photographs using genuine machine learning botanical feature classification. Receive scientific pathogen identification, observable symptom criteria, and CIBRC-approved chemical and organic foliar spray treatments.</p>
+    </div>
+
+    <!-- Flash Error Alerts -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <span>{% if category == 'success' %}✅{% elif category == 'error' %}⚠️{% else %}ℹ️{% endif %}</span>
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Main Upload Card -->
+    <div class="upload-card-pro">
+
+        <form action="/predict_disease" method="POST" enctype="multipart/form-data" id="diseaseForm">
+
+            <div class="dropzone-box" onclick="document.getElementById('image-upload').click()">
+                <div class="dropzone-icon">🍃</div>
+                <div class="dropzone-title">Upload Affected Crop Leaf Photograph</div>
+                <div class="dropzone-sub">Supported formats: JPG, JPEG, PNG, WEBP (Max 15MB)</div>
+                <span class="btn-choose-file">
+                    📁 Browse Leaf Image
+                </span>
+                <input type="file"
+                       id="image-upload"
+                       name="image"
+                       accept="image/*"
+                       style="display: none;"
+                       required
+                       onchange="previewUploadedImage(event)">
+            </div>
+
+            <!-- Image Preview Box -->
+            <div class="preview-box" id="preview-box">
+                <div style="font-size: 13px; font-weight: 700; color: #059669; margin-bottom: 10px;">Selected Leaf Image Preview:</div>
+                <img id="image-preview" src="#" alt="Leaf Preview">
+                <div id="file-name-label" style="font-size: 12px; color: #64748b; margin-top: 8px;"></div>
+            </div>
+
+            <button type="submit" class="btn-analyze-submit" id="btn-analyze">
+                <span>🔬</span> Analyze Leaf Health & Detect Disease
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Best Photography Practices Guidelines -->
+    <h3 style="color: #064e3b; font-size: 18px; margin: 0 0 16px 0; display: flex; align-items: center; gap: 8px;">
+        <span>📸</span> Guidelines for Accurate Leaf Disease Diagnosis
+    </h3>
+
+    <div class="guidance-grid-3">
+        <div class="guidance-card">
+            <h4><span>🔍</span> Clear Focal Sharpness</h4>
+            <p>Ensure the camera is focused directly on the leaf lesions or chlorotic spots. Avoid blurry or moving images.</p>
+        </div>
+
+        <div class="guidance-card">
+            <h4><span>☀️</span> Adequate Daylight</h4>
+            <p>Photograph in natural daylight without harsh direct flash reflections or dark shadows for optimal color channel analysis.</p>
+        </div>
+
+        <div class="guidance-card">
+            <h4><span>🍃</span> Single Leaf Framing</h4>
+            <p>Capture a single infected leaf against a plain background (soil or palm) so lesion boundaries can be properly extracted.</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+window.CURRENT_MODULE = 'disease_detection';
+
+function previewUploadedImage(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('image-preview').src = e.target.result;
+            document.getElementById('preview-box').style.display = 'block';
+            document.getElementById('file-name-label').textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+document.getElementById('diseaseForm').onsubmit = function() {
+    const btn = document.getElementById('btn-analyze');
+    btn.innerHTML = '<span>⏳</span> Analyzing Botanical Lesion Features with ML Model...';
+    btn.disabled = true;
+};
+</script>
+
+<script src="{{ url_for('static', filename='voice_assistant.js') }}"></script>
+</body>
+</html>

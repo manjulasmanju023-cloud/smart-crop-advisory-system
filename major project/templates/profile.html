@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Profile - Smart Crop Advisory System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            background: #f0fdf4;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            color: #0f172a;
+        }
+        .page-container {
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 30px 20px 60px 20px;
+        }
+        .nav-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .btn-link-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border: 1px solid #d1fae5;
+            transition: all 0.2s;
+        }
+        .btn-back-nav {
+            background: #ffffff;
+            color: #064e3b;
+        }
+        .btn-back-nav:hover {
+            background: #ecfdf5;
+            transform: translateX(-3px);
+        }
+        .btn-logout-nav {
+            background: #fef2f2;
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+        .profile-card-pro {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            border: 1px solid #d1fae5;
+            margin-bottom: 30px;
+        }
+        .profile-header-banner {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding-bottom: 30px;
+            border-bottom: 1.5px solid #f1f5f9;
+            margin-bottom: 30px;
+        }
+        .farmer-big-avatar {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            font-size: 38px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(5, 150, 105, 0.25);
+        }
+        .profile-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+        .profile-cell {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 16px 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .profile-cell .lbl {
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .profile-cell .val {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .section-header-pro {
+            font-size: 18px;
+            font-weight: 800;
+            color: #064e3b;
+            margin: 0 0 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        /* Modal Styling */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-box {
+            background: white;
+            border-radius: 24px;
+            padding: 35px 40px;
+            width: 620px;
+            max-width: 92%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 14px;
+        }
+        .form-group {
+            flex: 1;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .btn-modal-save {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .btn-modal-cancel {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-container">
+
+    <!-- Top Bar -->
+    <div class="nav-topbar">
+        <a href="/dashboard" class="btn-link-action btn-back-nav">
+            ← Back to Dashboard
+        </a>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" onclick="window.SmartCropVoice.togglePanel()" class="btn-link-action" style="background: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0; cursor: pointer;">
+                🎙️ Voice Assistant (ಧ್ವನಿ)
+            </button>
+            <button type="button" onclick="readProfileAloud()" class="btn-link-action" style="background: #f0fdf4; color: #047857; border: 1px solid #bbf7d0; cursor: pointer;">
+                🔊 Read Profile Aloud (ಪ್ರೊಫೈಲ್ ಓದಿ)
+            </button>
+            <button onclick="openEditModal()" class="btn-link-action" style="background: #059669; color: white; border: none; cursor: pointer;">
+                ✏️ Edit Farm Profile
+            </button>
+            <a href="/logout" class="btn-link-action btn-logout-nav">
+                🚪 Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Flash Alerts -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <span>{% if category == 'success' %}✅{% elif category == 'error' %}⚠️{% else %}ℹ️{% endif %}</span>
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Profile Card -->
+    <div class="profile-card-pro">
+
+        <div class="profile-header-banner">
+            <div class="farmer-big-avatar">
+                {{ (user.full_name or user.name or '👨‍🌾')[0] }}
+            </div>
+            <div>
+                <h1 style="margin: 0 0 6px 0; color: #064e3b; font-size: 26px;">{{ user.full_name or user.name }}</h1>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span style="background: #ecfdf5; color: #047857; padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 800; text-transform: uppercase;">
+                        {{ user.role if user.role else 'Registered Farmer' }}
+                    </span>
+                    <span style="font-size: 13px; color: #64748b;">
+                        📍 {{ user.district or 'Karnataka' }}, {{ user.state or 'India' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1: Farmer Account & Contact -->
+        <h3 class="section-header-pro">
+            <span>📋</span> Personal & Account Information
+        </h3>
+
+        <div class="profile-grid-2">
+            <div class="profile-cell">
+                <div class="lbl">Farmer Full Name</div>
+                <div class="val">{{ user.full_name or user.name }}</div>
+            </div>
+            <div class="profile-cell">
+                <div class="lbl">Account Username</div>
+                <div class="val">@{{ user.username }}</div>
+            </div>
+            <div class="profile-cell">
+                <div class="lbl">Email Address</div>
+                <div class="val">{{ user.email }}</div>
+            </div>
+            <div class="profile-cell">
+                <div class="lbl">Mobile Phone Number</div>
+                <div class="val">{{ user.mobile_number or user.phone or 'Not Provided' }}</div>
+            </div>
+        </div>
+
+        <!-- Section 2: Farm & Soil Specifications -->
+        <h3 class="section-header-pro">
+            <span>🌾</span> Farm Land & Soil Characteristics
+        </h3>
+
+        <div class="profile-grid-2">
+            <div class="profile-cell">
+                <div class="lbl">State</div>
+                <div class="val">{{ user.state or 'Karnataka' }}</div>
+            </div>
+            <div class="profile-cell">
+                <div class="lbl">District / Market Region</div>
+                <div class="val">{{ user.district or 'Mandya' }}</div>
+            </div>
+            <div class="profile-cell">
+                <div class="lbl">Village / Farm Location</div>
+                <div class="val">{{ user.location or 'Not Specified' }}</div>
+            </div>
+            <div class="profile-cell">
+                <div class="lbl">Total Farm Land Area</div>
+                <div class="val">{{ user.land_area or 'Not Specified' }}</div>
+            </div>
+            <div class="profile-cell">
+                <div class="lbl">Dominant Soil Type</div>
+                <div class="val">{{ user.soil_type or 'Not Specified' }}</div>
+            </div>
+            <div class="profile-cell">
+                <div class="lbl">Primary Crop Grown</div>
+                <div class="val">{{ user.main_crop or 'Not Specified' }}</div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal" id="editModal">
+    <div class="modal-box">
+        <h2 style="margin: 0 0 8px 0; color: #064e3b; font-size: 22px;">Edit Farmer Profile</h2>
+        <p style="margin: 0 0 20px 0; font-size: 13px; color: #64748b;">Keep your farm and contact information updated for accurate advisories.</p>
+
+        <form action="/profile" method="POST">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Farmer Name *</label>
+                    <input type="text" name="name" value="{{ user.name }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Mobile Number *</label>
+                    <input type="text" name="phone" value="{{ user.phone }}" required pattern="[0-9]{10}">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>State *</label>
+                    <input type="text" name="state" value="{{ user.state or 'Karnataka' }}" required>
+                </div>
+                <div class="form-group">
+                    <label>District *</label>
+                    <input type="text" name="district" value="{{ user.district or 'Mandya' }}" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Village / Location</label>
+                    <input type="text" name="location" value="{{ user.location or '' }}">
+                </div>
+                <div class="form-group">
+                    <label>Farm Size (Acres)</label>
+                    <input type="text" name="land_area" value="{{ user.land_area or '' }}">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Soil Type</label>
+                    <select name="soil_type">
+                        <option value="">Select Soil Type</option>
+                        <option value="Red Sandy Loam" {% if user.soil_type == 'Red Sandy Loam' %}selected{% endif %}>Red Sandy Loam</option>
+                        <option value="Black Cotton Soil" {% if user.soil_type == 'Black Cotton Soil' %}selected{% endif %}>Black Cotton Soil</option>
+                        <option value="Alluvial Soil" {% if user.soil_type == 'Alluvial Soil' %}selected{% endif %}>Alluvial Soil</option>
+                        <option value="Clayey Loam" {% if user.soil_type == 'Clayey Loam' %}selected{% endif %}>Clayey Loam</option>
+                        <option value="Laterite Soil" {% if user.soil_type == 'Laterite Soil' %}selected{% endif %}>Laterite Soil</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Primary Crop</label>
+                    <input type="text" name="main_crop" value="{{ user.main_crop or '' }}">
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 25px;">
+                <button type="button" class="btn-modal-cancel" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="btn-modal-save">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+window.CURRENT_MODULE = 'profile';
+
+function openEditModal() {
+    document.getElementById('editModal').style.display = 'flex';
+}
+function closeEditModal() {
+    document.getElementById('editModal').style.display = 'none';
+}
+window.onclick = function(e) {
+    const modal = document.getElementById('editModal');
+    if (e.target === modal) closeEditModal();
+}
+
+function readProfileAloud() {
+    const name = {{ (user.full_name or user.name or 'Farmer') | tojson }};
+    const dist = {{ (user.district or 'Karnataka') | tojson }};
+    const state = {{ (user.state or 'India') | tojson }};
+    const crop = {{ (user.primary_crop or user.main_crop or 'General Crops') | tojson }};
+    const soil = {{ (user.soil_type or 'Loam') | tojson }};
+    const land = {{ (user.farm_size or user.land_area or 'Farm') | tojson }};
+    const lang = window.SmartCropVoice ? window.SmartCropVoice.getCurrentLanguage() : 'kn-IN';
+    let speech = '';
+    if (lang === 'kn-IN') {
+        speech = `ರೈತ ಪ್ರೊಫೈಲ್: ಹೆಸರು ${name}. ಸ್ಥಳ ${dist}, ${state}. ಭೂಮಿ ವಿಸ್ತೀರ್ಣ ${land}. ಮಣ್ಣಿನ ಪ್ರಕಾರ ${soil}, ಮತ್ತು ಪ್ರಮುಖ ಬೆಳೆ ${crop}.`;
+    } else if (lang === 'hi-IN') {
+        speech = `किसान प्रोफ़ाइल: नाम ${name}। जिला ${dist}, ${state}। जमीन ${land}। मिट्टी का प्रकार ${soil}, और मुख्य फसल ${crop}।`;
+    } else if (lang === 'te-IN') {
+        speech = `రైతు ప్రొఫైల్: పేరు ${name}. జిల్లా ${dist}, ${state}. భూమి ${land}. నేల రకం ${soil}, మరియు ప్రధాన పంట ${crop}.`;
+    } else if (lang === 'ta-IN') {
+        speech = `விவசாயி சுயவிவரம்: பெயர் ${name}. மாவட்டம் ${dist}, ${state}. நிலம் ${land}. மண் வகை ${soil}, மற்றும் முக்கிய பயிர் ${crop}.`;
+    } else {
+        speech = `Farmer Profile: Name ${name}, located in ${dist}, ${state}. Farm size is ${land}, soil type is ${soil}, and primary crop is ${crop}.`;
+    }
+    if (window.SmartCropVoice) window.SmartCropVoice.speakText(speech, lang);
+}
+</script>
+
+<script src="{{ url_for('static', filename='voice_assistant.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Login - Smart Crop Advisory System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .auth-wrapper {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .login-card-pro {
+            width: 1000px;
+            max-width: 98%;
+            background: #ffffff;
+            border-radius: 26px;
+            overflow: hidden;
+            display: flex;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+        }
+        .login-visual-pane {
+            flex: 1.1;
+            background: linear-gradient(180deg, rgba(6,78,59,0.3) 0%, rgba(6,78,59,0.85) 100%),
+                        url('https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=1200') center/cover no-repeat;
+            color: white;
+            padding: 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .login-form-pane {
+            flex: 1;
+            padding: 50px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ecfdf5;
+            color: #047857;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            width: fit-content;
+        }
+        .login-header h1 {
+            color: #064e3b;
+            font-size: 28px;
+            margin: 0 0 8px 0;
+            font-weight: 800;
+        }
+        .login-header p {
+            color: #4b5563;
+            font-size: 14px;
+            margin: 0 0 24px 0;
+        }
+        .form-field {
+            margin-bottom: 18px;
+        }
+        .form-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 6px;
+        }
+        .form-field input {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 12px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.2s;
+            background: #f9fafb;
+        }
+        .form-field input:focus {
+            border-color: #059669;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+        .btn-login-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
+        }
+        .btn-login-submit:hover {
+            background: linear-gradient(135deg, #047857 0%, #064e3b 100%);
+            transform: translateY(-1px);
+        }
+        .reg-switch {
+            text-align: center;
+            font-size: 14px;
+            color: #4b5563;
+            margin-top: 24px;
+        }
+        .reg-switch a {
+            color: #059669;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .visual-glass-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .visual-glass-box h3 {
+            margin: 0 0 8px 0;
+            font-size: 22px;
+        }
+        .visual-glass-box p {
+            margin: 0;
+            font-size: 14px;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+        @media(max-width: 850px) {
+            .login-card-pro {
+                flex-direction: column;
+            }
+            .login-visual-pane {
+                display: none;
+            }
+            .login-form-pane {
+                padding: 35px 25px;
+            }
+        }
+    </style>
+</head>
+<body style="margin:0;">
+
+<div class="auth-wrapper">
+
+    <div class="login-card-pro">
+
+        <!-- Left Visual Pane -->
+        <div class="login-visual-pane">
+            <div style="font-size: 24px; font-weight: 800;">
+                🌾 Smart Crop Advisory
+            </div>
+
+            <div class="visual-glass-box">
+                <h3>Empowering Farmers Across India</h3>
+                <p>Log in to access your farm's personalized soil-climate crop recommendations, genuine leaf disease diagnosis, live AGMARKNET mandi rates, and Kannada & English voice search.</p>
+            </div>
+        </div>
+
+        <!-- Right Form Pane -->
+        <div class="login-form-pane">
+
+            <div class="brand-badge">
+                👨‍🌾 Farmer Portal
+            </div>
+
+            <div class="login-header">
+                <h1>Farmer Sign In</h1>
+                <p>Enter your username or email address and password to continue.</p>
+            </div>
+
+            <!-- Flash Alert Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div class="flash-container">
+                  {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                      <span>{% if category == 'success' %}✅{% elif category == 'error' %}⚠️{% else %}ℹ️{% endif %}</span>
+                      <span>{{ message }}</span>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <form action="/login" method="POST" autocomplete="on">
+
+                <div class="form-field">
+                    <label for="username">Username or Email Address</label>
+                    <input type="text"
+                           id="username"
+                           name="username"
+                           placeholder="Enter your registered username or email"
+                           required
+                           autofocus>
+                </div>
+
+                <div class="form-field">
+                    <label for="password">Password</label>
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder="Enter your password"
+                           required>
+                </div>
+
+                <button type="submit" class="btn-login-submit">
+                    Sign In to Dashboard →
+                </button>
+
+            </form>
+
+            <div class="reg-switch">
+                Don't have an account yet?
+                <a href="/register">Register as New Farmer</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

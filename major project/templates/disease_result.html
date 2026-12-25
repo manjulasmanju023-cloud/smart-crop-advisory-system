@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disease Diagnosis Result - Smart Crop Advisory</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            background: #f0fdf4;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            color: #0f172a;
+        }
+        .page-container {
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 30px 20px 60px 20px;
+        }
+        .nav-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .btn-back-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            color: #064e3b;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #d1fae5;
+            transition: all 0.2s;
+        }
+        .btn-back-nav:hover {
+            background: #ecfdf5;
+            transform: translateX(-3px);
+        }
+        .result-card-pro {
+            background: #ffffff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            border: 1.5px solid #d1fae5;
+            margin-bottom: 30px;
+        }
+        .result-header-banner {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
+            color: white;
+            padding: 35px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .result-header-title {
+            font-size: 26px;
+            font-weight: 800;
+            margin: 0 0 6px 0;
+        }
+        .conf-badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            padding: 8px 18px;
+            border-radius: 9999px;
+            font-size: 15px;
+            font-weight: 800;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+        .result-body {
+            padding: 40px;
+        }
+        .diagnosis-summary-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 35px;
+            margin-bottom: 35px;
+            padding-bottom: 35px;
+            border-bottom: 1.5px solid #f1f5f9;
+        }
+        .leaf-image-container img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            border-radius: 18px;
+            border: 2px solid #86efac;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+        .diag-item {
+            margin-bottom: 16px;
+        }
+        .diag-item .label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #059669;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .diag-item .val {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .treatment-card {
+            background: #f8fafc;
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .treatment-card.chemical {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+        .treatment-card.organic {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .treatment-card.prevention {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+        .treatment-card h4 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .treatment-card.chemical h4 { color: #b91c1c; }
+        .treatment-card.organic h4 { color: #15803d; }
+        .treatment-card.prevention h4 { color: #1d4ed8; }
+        .treatment-card p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #334155;
+        }
+        .actions-deck {
+            display: flex;
+            gap: 16px;
+            margin-top: 35px;
+        }
+        .btn-action-primary {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            text-decoration: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-action-sec {
+            background: #ffffff;
+            color: #334155;
+            text-decoration: none;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            border: 1px solid #cbd5e1;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        @media(max-width: 850px) {
+            .diagnosis-summary-grid {
+                grid-template-columns: 1fr;
+            }
+            .leaf-image-container img {
+                height: 220px;
+            }
+            .result-body {
+                padding: 25px 20px;
+            }
+            .actions-deck {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-container">
+
+    <!-- Top Navigation -->
+    <div class="nav-topbar">
+        <a href="/disease_detection" class="btn-back-nav">
+            ← Check Another Leaf Image
+        </a>
+        <div style="display: flex; gap: 10px;">
+            <button type="button" onclick="window.SmartCropVoice.togglePanel()" class="btn-back-nav" style="background: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0; cursor: pointer;">
+                🎙️ Voice Assistant (ಧ್ವನಿ)
+            </button>
+            <a href="/dashboard" class="btn-back-nav">
+                🏠 Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Result Card -->
+    <div class="result-card-pro">
+
+        <div class="result-header-banner">
+            <div>
+                <span style="font-size: 13px; font-weight: 700; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.5px;">ML Plant Pathology Report</span>
+                <h1 class="result-header-title">Diagnosis: {{ diagnosis.disease_name }}</h1>
+            </div>
+            <div class="conf-badge">
+                🔬 AI Confidence: {{ diagnosis.confidence }}%
+            </div>
+        </div>
+
+        <div class="result-body">
+
+            <!-- Summary with Leaf Photograph Preview -->
+            <div class="diagnosis-summary-grid">
+                
+                <div class="leaf-image-container">
+                    <img src="{{ url_for('static', filename='uploads/' + image_filename) }}" alt="Diagnosed Leaf Image">
+                </div>
+
+                <div>
+                    <div class="diag-item">
+                        <div class="label">Identified Pathology</div>
+                        <div class="val" style="color: #064e3b;">{{ diagnosis.disease_name }}</div>
+                    </div>
+
+                    <div class="diag-item">
+                        <div class="label">Affected Crop Category</div>
+                        <div class="val">{{ diagnosis.crop }}</div>
+                    </div>
+
+                    <div class="diag-item">
+                        <div class="label">Causal Pathogen / Organism</div>
+                        <div class="val" style="font-size: 15px; color: #475569; font-weight: 600;">
+                            <i>{{ diagnosis.pathogen }}</i>
+                        </div>
+                    </div>
+
+                    <div class="diag-item">
+                        <div class="label">Diagnostic Observable Symptoms</div>
+                        <p style="margin: 4px 0 0 0; font-size: 14px; color: #334155; line-height: 1.5;">
+                            {{ diagnosis.symptoms }}
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Treatment 1: Chemical Control (CIBRC Approved) -->
+            <div class="treatment-card chemical">
+                <h4><span>🧪</span> Recommended Chemical Treatment (CIBRC Approved Spray)</h4>
+                <p>{{ diagnosis.chemical_control }}</p>
+            </div>
+
+            <!-- Treatment 2: Organic & Biological Control -->
+            <div class="treatment-card organic">
+                <h4><span>🌿</span> Organic & Biological Management</h4>
+                <p>{{ diagnosis.organic_control }}</p>
+            </div>
+
+            <!-- Treatment 3: Preventive Agronomic Practices -->
+            <div class="treatment-card prevention">
+                <h4><span>🛡️</span> Cultural & Preventive Agronomic Measures</h4>
+                <p>{{ diagnosis.prevention }}</p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="actions-deck">
+                <button type="button" onclick="readDiagnosisAloud()" class="btn-action-primary" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); cursor: pointer; border: none;">
+                    <span>🔊</span> Read Diagnosis & Treatment Aloud (ಓದಿ)
+                </button>
+                <a href="/disease_detection" class="btn-action-primary">
+                    <span>📷</span> Check Another Leaf Photograph
+                </a>
+                <a href="/dashboard" class="btn-action-sec">
+                    <span>🏠</span> Return to Farmer Dashboard
+                </a>
+                <a href="/market_prices" class="btn-action-sec">
+                    <span>💰</span> Check Mandi Prices
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+window.CURRENT_MODULE = 'disease_detection';
+
+function readDiagnosisAloud() {
+    const dName = {{ diagnosis.disease_name | tojson }};
+    const chem = {{ diagnosis.chemical_control | tojson }};
+    const org = {{ diagnosis.organic_control | tojson }};
+    const lang = window.SmartCropVoice ? window.SmartCropVoice.getCurrentLanguage() : 'kn-IN';
+    let speech = '';
+    if (lang === 'kn-IN') {
+        speech = `ಎಲೆಯ ರೋಗ ಪತ್ತೆ: ${dName}. ಶಿಫಾರಸು ಮಾಡಿದ ರಾಸಾಯನಿಕ ಸಿಂಪಡಣೆ: ${chem}. ಸಾವಯವ ಪರಿಹಾರ: ${org}.`;
+    } else if (lang === 'hi-IN') {
+        speech = `रोग निदान: ${dName}। अनुशंसित रासायनिक छिड़काव: ${chem}। जैविक नियंत्रण: ${org}।`;
+    } else if (lang === 'te-IN') {
+        speech = `తెగులు నిర్ధారణ: ${dName}. సిఫార్సు చేసిన రసాయన పిచికారీ: ${chem}. సేంద్రీయ నివారణ: ${org}.`;
+    } else if (lang === 'ta-IN') {
+        speech = `நோய் கண்டறிதல்: ${dName}. பரிந்துரைக்கப்பட்ட ரசாயன தெளிப்பு: ${chem}. இயற்கை மேலாண்மை: ${org}.`;
+    } else {
+        speech = `Leaf Diagnosis: ${dName}. Recommended Chemical Treatment: ${chem}. Organic Management: ${org}.`;
+    }
+    if (window.SmartCropVoice) window.SmartCropVoice.speakText(speech, lang);
+}
+</script>
+
+<script src="{{ url_for('static', filename='voice_assistant.js') }}"></script>
+</body>
+</html>

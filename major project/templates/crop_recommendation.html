@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Crop Recommendation - Smart Crop Advisory</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            background: #f0fdf4;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            color: #0f172a;
+        }
+        .page-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 30px 20px 60px 20px;
+        }
+        .nav-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .btn-back-dash {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            color: #064e3b;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid #d1fae5;
+            transition: all 0.2s;
+        }
+        .btn-back-dash:hover {
+            background: #ecfdf5;
+            transform: translateX(-3px);
+        }
+        .crop-banner {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
+            border-radius: 24px;
+            padding: 35px 40px;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px -5px rgba(6, 78, 59, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .crop-banner::after {
+            content: "🌱";
+            font-size: 130px;
+            position: absolute;
+            right: 40px;
+            bottom: -20px;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        .crop-banner h1 {
+            font-size: 32px;
+            margin: 0 0 10px 0;
+            font-weight: 800;
+        }
+        .crop-banner p {
+            margin: 0;
+            font-size: 15px;
+            opacity: 0.9;
+            max-width: 700px;
+            line-height: 1.6;
+        }
+        .rec-form-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 35px 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            border: 1px solid #d1fae5;
+            margin-bottom: 35px;
+        }
+        .form-section-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #064e3b;
+            margin: 0 0 18px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .btn-auto-weather {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1.5px solid #a7f3d0;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-auto-weather:hover {
+            background: #d1fae5;
+        }
+        .inputs-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .inputs-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .param-field {
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+        .param-field:focus-within {
+            border-color: #059669;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+        .param-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+        .param-field .unit-hint {
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .param-field input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            box-sizing: border-box;
+            outline: none;
+            background: #ffffff;
+            color: #0f172a;
+        }
+        .btn-recommend-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.35);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-recommend-submit:hover {
+            background: linear-gradient(135deg, #047857 0%, #064e3b 100%);
+            transform: translateY(-2px);
+        }
+        .results-card-pro {
+            display: none;
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 35px 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border: 1.5px solid #86efac;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .crop-header-badge {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 25px;
+            border-bottom: 1.5px solid #f1f5f9;
+            margin-bottom: 25px;
+        }
+        .crop-name-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: #064e3b;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .conf-pill {
+            background: #ecfdf5;
+            color: #047857;
+            padding: 8px 18px;
+            border-radius: 9999px;
+            font-size: 14px;
+            font-weight: 800;
+            border: 1px solid #a7f3d0;
+        }
+        .guide-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+        .guide-cell {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+        }
+        .guide-cell .guide-lbl {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .guide-cell .guide-val {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .alt-crops-box {
+            background: #f0fdf4;
+            border-radius: 16px;
+            padding: 18px 22px;
+            border: 1px solid #bbf7d0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        @media(max-width: 900px) {
+            .inputs-grid-3, .inputs-grid-4, .guide-grid-4 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media(max-width: 600px) {
+            .inputs-grid-3, .inputs-grid-4, .guide-grid-4 {
+                grid-template-columns: 1fr;
+            }
+            .rec-form-card, .results-card-pro {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-container">
+
+    <!-- Top Bar -->
+    <div class="nav-topbar">
+        <a href="/dashboard" class="btn-back-dash">
+            ← Back to Dashboard
+        </a>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <button type="button" onclick="window.SmartCropVoice.togglePanel()" class="btn-back-dash" style="background: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0; cursor: pointer;">
+                🎙️ Voice Assistant (ಧ್ವನಿ)
+            </button>
+            <div style="font-size: 14px; color: #047857; font-weight: 700;">
+                🌾 Machine Learning Crop Advisory Module
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Banner -->
+    <div class="crop-banner">
+        <h1>Smart Crop Recommendation Engine 🌱</h1>
+        <p>Trained on agricultural soil datasets with 99.32% Random Forest model accuracy. Input your soil nutrient values (Nitrogen, Phosphorus, Potassium, and pH) and local climate metrics to predict the highest yielding crop for your farm.</p>
+    </div>
+
+    <!-- Soil Parameters Input Card -->
+    <div class="rec-form-card">
+
+        <form id="cropForm" onsubmit="submitCropForm(event)">
+
+            <!-- Section 1: Soil Macronutrients -->
+            <div class="form-section-title">
+                <span>🧪 Soil Macronutrients (N-P-K)</span>
+                <span style="font-size: 13px; color: #64748b; font-weight: normal;">From your soil testing report</span>
+            </div>
+
+            <div class="inputs-grid-3">
+                <div class="param-field">
+                    <label for="n_input">Nitrogen (N)</label>
+                    <span class="unit-hint">Available N (0 - 140 kg/ha)</span>
+                    <input type="number" id="n_input" name="N" value="90" min="0" max="140" step="1" required>
+                </div>
+
+                <div class="param-field">
+                    <label for="p_input">Phosphorus (P)</label>
+                    <span class="unit-hint">Available P₂O₅ (5 - 145 kg/ha)</span>
+                    <input type="number" id="p_input" name="P" value="42" min="5" max="145" step="1" required>
+                </div>
+
+                <div class="param-field">
+                    <label for="k_input">Potassium (K)</label>
+                    <span class="unit-hint">Available K₂O (5 - 205 kg/ha)</span>
+                    <input type="number" id="k_input" name="K" value="43" min="5" max="205" step="1" required>
+                </div>
+            </div>
+
+            <!-- Section 2: Soil Chemistry & Environmental Factors -->
+            <div class="form-section-title">
+                <span>🌦 Environmental & Soil Chemistry Metrics</span>
+                <button type="button" class="btn-auto-weather" onclick="autoDetectWeather()">
+                    📍 Auto-Fill Local Weather
+                </button>
+            </div>
+
+            <div class="inputs-grid-4">
+                <div class="param-field">
+                    <label for="ph_input">Soil pH</label>
+                    <span class="unit-hint">Acidity/Alkalinity (3.5 - 9.0)</span>
+                    <input type="number" id="ph_input" name="ph" value="6.5" min="3.5" max="9.0" step="0.1" required>
+                </div>
+
+                <div class="param-field">
+                    <label for="temp_input">Temperature</label>
+                    <span class="unit-hint">Avg Temperature (°C)</span>
+                    <input type="number" id="temp_input" name="temperature" value="25.0" min="8.0" max="50.0" step="0.1" required>
+                </div>
+
+                <div class="param-field">
+                    <label for="humidity_input">Humidity</label>
+                    <span class="unit-hint">Relative Humidity (%)</span>
+                    <input type="number" id="humidity_input" name="humidity" value="70.0" min="10.0" max="100.0" step="0.1" required>
+                </div>
+
+                <div class="param-field">
+                    <label for="rain_input">Rainfall</label>
+                    <span class="unit-hint">Seasonal Rainfall (mm)</span>
+                    <input type="number" id="rain_input" name="rainfall" value="120.0" min="10.0" max="400.0" step="0.1" required>
+                </div>
+            </div>
+
+            <div id="weather-status-note" style="font-size: 13px; color: #059669; margin-bottom: 20px; display: none;"></div>
+
+            <button type="submit" class="btn-recommend-submit" id="btn-submit-rec">
+                <span>🌾</span> Run ML Prediction & Recommend Optimal Crop
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Results Card (Populated Dynamically via ML) -->
+    <div class="results-card-pro" id="results-card">
+
+        <div class="crop-header-badge">
+            <div>
+                <span style="font-size: 12px; font-weight: 800; color: #059669; text-transform: uppercase; letter-spacing: 0.5px;">Recommended Crop</span>
+                <h2 class="crop-name-title" id="res-crop-name">
+                    <span>🌾</span> <span id="res-crop-text">Rice</span>
+                </h2>
+            </div>
+            <div class="conf-pill">
+                ML Confidence: <span id="res-crop-conf">98.5%</span>
+            </div>
+        </div>
+
+        <!-- 4 Agricultural Guide Specifications -->
+        <h3 style="margin: 0 0 14px 0; font-size: 16px; color: #064e3b;">📋 Agronomic Cultivation Specifications</h3>
+        <div class="guide-grid-4">
+            <div class="guide-cell">
+                <div class="guide-lbl">🗓️ Optimal Season</div>
+                <div class="guide-val" id="res-season">Kharif (June - Nov)</div>
+            </div>
+            <div class="guide-cell">
+                <div class="guide-lbl">💧 Water Requirement</div>
+                <div class="guide-val" id="res-water">High (1200 - 1500 mm)</div>
+            </div>
+            <div class="guide-cell">
+                <div class="guide-lbl">🪨 Soil Suitability</div>
+                <div class="guide-val" id="res-soil">Clayey Loam / Alluvial</div>
+            </div>
+            <div class="guide-cell">
+                <div class="guide-lbl">⏳ Harvest Duration</div>
+                <div class="guide-val" id="res-duration">120 - 150 Days</div>
+            </div>
+        </div>
+
+        <!-- Fertilizer Guidance -->
+        <div style="background: #f8fafc; border-radius: 14px; padding: 18px 22px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+            <div style="font-size: 13px; font-weight: 700; color: #064e3b; margin-bottom: 4px;">🧪 Recommended Fertigation Schedule</div>
+            <div style="font-size: 14px; color: #334155;" id="res-fertilizer">NPK 100:50:50 kg/ha with basal farmyard manure</div>
+        </div>
+
+        <!-- Alternative Crops & Voice Output -->
+        <div class="alt-crops-box">
+            <div>
+                <span style="font-size: 13px; font-weight: 700; color: #166534;">Alternative Suitable Crops:</span>
+                <span style="font-size: 14px; color: #14532d; margin-left: 8px; font-weight: 600;" id="res-alternatives">Maize (9.2%), Chickpea (4.1%)</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button type="button" onclick="readCropResultAloud()" style="background: #ffffff; color: #064e3b; border: 1.5px solid #a7f3d0; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;">
+                    🔊 Read Aloud (ಓದಿ)
+                </button>
+                <a id="res-check-price-btn" href="/market_prices" style="background: #059669; color: white; padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none;">
+                    Check Market Rates 💰
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+window.CURRENT_MODULE = 'crop_recommendation';
+
+function readCropResultAloud() {
+    const crop = document.getElementById('res-crop-text').textContent.trim();
+    const conf = document.getElementById('res-crop-conf').textContent.trim();
+    const season = document.getElementById('res-season').textContent.trim();
+    const soil = document.getElementById('res-soil').textContent.trim();
+    const lang = window.SmartCropVoice ? window.SmartCropVoice.getCurrentLanguage() : 'kn-IN';
+    let speech = '';
+    if (lang === 'kn-IN') {
+        speech = `ಶಿಫಾರಸು ಮಾಡಲಾದ ಬೆಳೆ ${crop} ಆಗಿದೆ. ನಿಖರತೆ ${conf}. ಸೂಕ್ತ ಋತು ${season}, ಮತ್ತು ಮಣ್ಣಿನ ಪ್ರಕಾರ ${soil}.`;
+    } else if (lang === 'hi-IN') {
+        speech = `अनुशंसित फसल ${crop} है। सटीकता ${conf}। बुवाई का मौसम ${season}, और मिट्टी ${soil}।`;
+    } else if (lang === 'te-IN') {
+        speech = `సిఫార్సు చేయబడిన పంట ${crop}. ఖచ్చితత్వం ${conf}. అనుకూల కాలం ${season}, మరియు నేల ${soil}.`;
+    } else if (lang === 'ta-IN') {
+        speech = `பரிந்துரைக்கப்பட்ட பயிர் ${crop} ஆகும். துல்லியம் ${conf}. பருவம் ${season}, மற்றும் மண் ${soil}.`;
+    } else {
+        speech = `The recommended crop is ${crop} with ${conf} confidence. Sowing season is ${season}, and suitable soil is ${soil}.`;
+    }
+    if (window.SmartCropVoice) window.SmartCropVoice.speakText(speech, lang);
+}
+function autoDetectWeather() {
+    const note = document.getElementById('weather-status-note');
+    if (!navigator.geolocation) {
+        note.textContent = '⚠️ Geolocation is not supported in this browser.';
+        note.style.display = 'block';
+        return;
+    }
+
+    note.textContent = '📍 Detecting your GPS location and fetching live weather from Open-Meteo...';
+    note.style.display = 'block';
+
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation`)
+                .then(r => r.json())
+                .then(w => {
+                    const temp = w.current.temperature_2m;
+                    const hum = w.current.relative_humidity_2m;
+                    const rain = w.current.precipitation || 0.0;
+
+                    document.getElementById('temp_input').value = temp;
+                    document.getElementById('humidity_input').value = hum;
+                    document.getElementById('rain_input').value = Math.max(rain * 30, 85); // seasonal approximation
+
+                    note.textContent = `✅ Live Weather Auto-Filled: ${temp}°C, ${hum}% Humidity, GPS (${lat.toFixed(2)}°, ${lon.toFixed(2)}°)`;
+                })
+                .catch(() => {
+                    note.textContent = '⚠️ Could not reach live weather API. Used standard parameters.';
+                });
+        },
+        () => {
+            note.textContent = '⚠️ Location permission denied. Please enter weather values manually.';
+        }
+    );
+}
+
+function submitCropForm(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-submit-rec');
+    btn.innerHTML = '<span>⏳</span> Running Machine Learning Random Forest Model...';
+    btn.disabled = true;
+
+    const payload = {
+        N: parseFloat(document.getElementById('n_input').value),
+        P: parseFloat(document.getElementById('p_input').value),
+        K: parseFloat(document.getElementById('k_input').value),
+        ph: parseFloat(document.getElementById('ph_input').value),
+        temperature: parseFloat(document.getElementById('temp_input').value),
+        humidity: parseFloat(document.getElementById('humidity_input').value),
+        rainfall: parseFloat(document.getElementById('rain_input').value)
+    };
+
+    fetch('/get_crop_recommendation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        btn.innerHTML = '<span>🌾</span> Run ML Prediction & Recommend Optimal Crop';
+        btn.disabled = false;
+
+        if (data.success) {
+            document.getElementById('res-crop-text').textContent = data.crop;
+            document.getElementById('res-crop-conf').textContent = `${data.confidence}%`;
+            
+            const g = data.agronomic_guide || {};
+            document.getElementById('res-season').textContent = g.season || 'Kharif / Rabi';
+            document.getElementById('res-water').textContent = g.water || 'Moderate';
+            document.getElementById('res-soil').textContent = g.soil || 'Well-drained Loam';
+            document.getElementById('res-duration').textContent = g.duration || '90 - 120 Days';
+            document.getElementById('res-fertilizer').textContent = g.fertilizer || 'NPK Balanced Application';
+
+            if (data.top_alternatives && data.top_alternatives.length > 0) {
+                const altText = data.top_alternatives.map(a => `${a.crop} (${a.probability}%)`).join(', ');
+                document.getElementById('res-alternatives').textContent = altText;
+            } else {
+                document.getElementById('res-alternatives').textContent = 'High confidence, single dominant crop.';
+            }
+
+            document.getElementById('res-check-price-btn').href = `/market_prices?commodity=${encodeURIComponent(data.crop)}`;
+
+            const resCard = document.getElementById('results-card');
+            resCard.style.display = 'block';
+            resCard.scrollIntoView({ behavior: 'smooth' });
+            readCropResultAloud();
+        } else {
+            alert('Error obtaining recommendation: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(err => {
+        btn.innerHTML = '<span>🌾</span> Run ML Prediction & Recommend Optimal Crop';
+        btn.disabled = false;
+        console.error(err);
+        alert('Failed to connect to recommendation service.');
+    });
+}
+</script>
+
+<script src="{{ url_for('static', filename='voice_assistant.js') }}"></script>
+</body>
+</html>

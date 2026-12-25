@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Registration - Smart Crop Advisory System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .auth-wrapper {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .reg-card {
+            width: 1100px;
+            max-width: 98%;
+            background: #ffffff;
+            border-radius: 26px;
+            overflow: hidden;
+            display: flex;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+        }
+        .reg-form-pane {
+            flex: 1.2;
+            padding: 45px 50px;
+            max-height: 88vh;
+            overflow-y: auto;
+        }
+        .reg-visual-pane {
+            flex: 0.9;
+            background: linear-gradient(180deg, rgba(6,78,59,0.2) 0%, rgba(6,78,59,0.8) 100%),
+                        url('https://images.unsplash.com/photo-1592982537447-7440770cbfc9?w=1200') center/cover no-repeat;
+            color: white;
+            padding: 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ecfdf5;
+            color: #047857;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .reg-header h1 {
+            color: #064e3b;
+            font-size: 28px;
+            margin: 0 0 8px 0;
+            font-weight: 800;
+        }
+        .reg-header p {
+            color: #4b5563;
+            font-size: 14px;
+            margin: 0 0 24px 0;
+            line-height: 1.5;
+        }
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .form-field {
+            margin-bottom: 14px;
+        }
+        .form-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 6px;
+        }
+        .form-field input, .form-field select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.2s;
+            background: #f9fafb;
+        }
+        .form-field input:focus, .form-field select:focus {
+            border-color: #059669;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+        .btn-register-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
+        }
+        .btn-register-submit:hover {
+            background: linear-gradient(135deg, #047857 0%, #064e3b 100%);
+            transform: translateY(-1px);
+        }
+        .login-switch {
+            text-align: center;
+            font-size: 14px;
+            color: #4b5563;
+            margin-top: 20px;
+        }
+        .login-switch a {
+            color: #059669;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .visual-card-quote {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .visual-card-quote h3 {
+            margin: 0 0 8px 0;
+            font-size: 20px;
+        }
+        .visual-card-quote p {
+            margin: 0;
+            font-size: 14px;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+        @media(max-width: 900px) {
+            .reg-card {
+                flex-direction: column;
+            }
+            .reg-visual-pane {
+                display: none;
+            }
+            .reg-form-pane {
+                padding: 30px 20px;
+            }
+            .form-grid-2 {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body style="margin:0;">
+
+<div class="auth-wrapper">
+
+    <div class="reg-card">
+
+        <!-- Form Pane -->
+        <div class="reg-form-pane">
+
+            <div class="brand-badge">
+                🌾 Smart Crop Advisory System
+            </div>
+
+            <div class="reg-header">
+                <h1>Farmer Registration</h1>
+                <p>Register your farm details to access ML-based crop advisory, leaf disease diagnosis, live AGMARKNET market prices, and multilingual voice assistance.</p>
+            </div>
+
+            <!-- Flash Error/Success Alerts -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div class="flash-container">
+                  {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                      <span>{% if category == 'success' %}✅{% elif category == 'error' %}⚠️{% else %}ℹ️{% endif %}</span>
+                      <span>{{ message }}</span>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <form action="/register" method="POST" id="regForm" onsubmit="return validateRegistrationForm()">
+
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="full_name">Farmer Full Name *</label>
+                        <input type="text" id="full_name" name="full_name" placeholder="e.g. Ramesh Gowda" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="username">Username *</label>
+                        <input type="text" id="username" name="username" placeholder="Choose a username" required minlength="3">
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" placeholder="farmer@example.com" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="mobile_number">Mobile Number *</label>
+                        <input type="tel" id="mobile_number" name="mobile_number" placeholder="10-digit mobile number" required pattern="[0-9]{10}" maxlength="10">
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="state">State / Union Territory *</label>
+                        <select id="state" name="state" required onchange="onStateChange()">
+                            <option value="">-- Select State or UT --</option>
+                            <optgroup label="States (28)">
+                                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                                <option value="Assam">Assam</option>
+                                <option value="Bihar">Bihar</option>
+                                <option value="Chhattisgarh">Chhattisgarh</option>
+                                <option value="Goa">Goa</option>
+                                <option value="Gujarat">Gujarat</option>
+                                <option value="Haryana">Haryana</option>
+                                <option value="Himachal Pradesh">Himachal Pradesh</option>
+                                <option value="Jharkhand">Jharkhand</option>
+                                <option value="Karnataka" selected>Karnataka</option>
+                                <option value="Kerala">Kerala</option>
+                                <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                <option value="Maharashtra">Maharashtra</option>
+                                <option value="Manipur">Manipur</option>
+                                <option value="Meghalaya">Meghalaya</option>
+                                <option value="Mizoram">Mizoram</option>
+                                <option value="Nagaland">Nagaland</option>
+                                <option value="Odisha">Odisha</option>
+                                <option value="Punjab">Punjab</option>
+                                <option value="Rajasthan">Rajasthan</option>
+                                <option value="Sikkim">Sikkim</option>
+                                <option value="Tamil Nadu">Tamil Nadu</option>
+                                <option value="Telangana">Telangana</option>
+                                <option value="Tripura">Tripura</option>
+                                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                <option value="Uttarakhand">Uttarakhand</option>
+                                <option value="West Bengal">West Bengal</option>
+                            </optgroup>
+                            <optgroup label="Union Territories (8)">
+                                <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                                <option value="Chandigarh">Chandigarh</option>
+                                <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                                <option value="Ladakh">Ladakh</option>
+                                <option value="Lakshadweep">Lakshadweep</option>
+                                <option value="Puducherry">Puducherry</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="district">District *</label>
+                        <select id="district" name="district" required>
+                            <option value="">-- Select State First --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="village">Village / Town Address</label>
+                        <input type="text" id="village" name="village" placeholder="e.g. Maddur Taluk">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="farm_size">Farm Size (Acres)</label>
+                        <input type="text" id="farm_size" name="farm_size" placeholder="e.g. 4.5 Acres">
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="soil_type">Soil Type</label>
+                        <select id="soil_type" name="soil_type">
+                            <option value="">Select Soil Type</option>
+                            <option value="Red Sandy Loam">Red Sandy Loam</option>
+                            <option value="Black Cotton Soil">Black Cotton Soil (Vertisol)</option>
+                            <option value="Alluvial Soil">Alluvial Silt Loam</option>
+                            <option value="Clayey Loam">Clayey Loam</option>
+                            <option value="Laterite Soil">Laterite Soil</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="primary_crop">Primary Crop Grown</label>
+                        <input type="text" id="primary_crop" name="primary_crop" placeholder="e.g. Paddy, Tomato, Ragi">
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="password">Create Password *</label>
+                        <input type="password" id="password" name="password" placeholder="Minimum 6 characters" required minlength="6">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="confirm_password">Confirm Password *</label>
+                        <input type="password" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required minlength="6">
+                    </div>
+                </div>
+
+                <div id="validation-msg" style="color: #b91c1c; font-size: 13px; margin-top: 5px; display: none;"></div>
+
+                <button type="submit" class="btn-register-submit">
+                    Complete Farmer Registration 🌾
+                </button>
+
+            </form>
+
+            <div class="login-switch">
+                Already registered? <a href="/login">Log In to Your Dashboard →</a>
+            </div>
+
+        </div>
+
+        <!-- Visual Pane -->
+        <div class="reg-visual-pane">
+            <div class="visual-card-quote">
+                <h3>Empowering Farmers with Real AI</h3>
+                <p>Access genuine crop recommendations, leaf health diagnosis, and official daily AGMARKNET APMC mandi price comparisons to maximize your agricultural harvest and income.</p>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+async function onStateChange() {
+    const stateEl = document.getElementById('state');
+    const districtEl = document.getElementById('district');
+    const selectedState = stateEl.value.trim();
+
+    districtEl.innerHTML = '';
+
+    if (!selectedState) {
+        districtEl.innerHTML = '<option value="">-- Select State First --</option>';
+        districtEl.disabled = true;
+        return;
+    }
+
+    districtEl.disabled = true;
+    districtEl.innerHTML = '<option value="">-- Loading Districts... --</option>';
+
+    try {
+        const response = await fetch(`/api/districts?state=${encodeURIComponent(selectedState)}`);
+        if (!response.ok) {
+            throw new Error(`Server returned HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        const districts = data.districts || [];
+
+        if (districts.length > 0) {
+            districtEl.innerHTML = '<option value="">-- Select District --</option>';
+            districts.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d;
+                opt.textContent = d;
+                districtEl.appendChild(opt);
+            });
+            districtEl.disabled = false;
+        } else {
+            districtEl.innerHTML = '<option value="">-- No Districts Found --</option>';
+        }
+    } catch (err) {
+        console.error('District fetch error:', err);
+        districtEl.innerHTML = '<option value="">-- Enter District Manually --</option>';
+        districtEl.disabled = false;
+    }
+}
+
+function validateRegistrationForm() {
+    const p1 = document.getElementById('password').value;
+    const p2 = document.getElementById('confirm_password').value;
+    const phoneInput = document.getElementById('mobile_number') || document.getElementById('phone');
+    const phone = phoneInput ? phoneInput.value.replace(/\D/g, '') : '';
+    const state = document.getElementById('state').value;
+    const district = document.getElementById('district').value;
+    const msg = document.getElementById('validation-msg');
+
+    if (!state) {
+        msg.textContent = '⚠️ Please select your State.';
+        msg.style.display = 'block';
+        return false;
+    }
+
+    if (!district) {
+        msg.textContent = '⚠️ Please select your District.';
+        msg.style.display = 'block';
+        return false;
+    }
+
+    if (phone.length !== 10) {
+        msg.textContent = '⚠️ Please enter a valid 10-digit mobile number.';
+        msg.style.display = 'block';
+        return false;
+    }
+
+    if (p1 !== p2) {
+        msg.textContent = '⚠️ Passwords do not match. Please re-enter identical passwords.';
+        msg.style.display = 'block';
+        return false;
+    }
+
+    msg.style.display = 'none';
+    return true;
+}
+
+// Automatically load districts on page load if state is already selected
+document.addEventListener('DOMContentLoaded', () => {
+    const stateEl = document.getElementById('state');
+    if (stateEl && stateEl.value) {
+        onStateChange();
+    }
+});
+</script>
+
+</body>
+</html>
